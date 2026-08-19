@@ -53,8 +53,11 @@ export function UserProvider({ children }: UserProviderProps) {
       });
 
       if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
+        // /api/auth/me answers with { user } — and with { user: null } plus a
+        // 200 when the caller is unauthenticated, so unwrap rather than
+        // storing the envelope.
+        const { user: userData } = await response.json();
+        setUser(userData ?? null);
       } else if (response.status === 401) {
         // User not authenticated
         setUser(null);
