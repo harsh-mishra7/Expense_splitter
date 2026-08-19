@@ -54,7 +54,7 @@ export default function ExpensesAndSettlementList({ onAddExpense }: { onAddExpen
         </div>
       ) : (
         <div className="divide-y divide-gray-200">
-          {expenses.map((expense: any) => (
+          {expenses.map((expense) => (
             <div key={expense.id} className="px-6 py-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -69,7 +69,7 @@ export default function ExpensesAndSettlementList({ onAddExpense }: { onAddExpen
                     <div className="mt-2 text-sm text-gray-600">
                       <strong>Splits:</strong>
                       <ul className="mt-1">
-                        {expense.splits.map((s: any) => (
+                        {expense.splits.map((s) => (
                           <li key={s.id} className="flex justify-between">
                             <span>{s.user?.name || s.user?.username || s.userId}</span>
                             <span>₹{(s.amount ?? 0).toFixed(2)}</span>
@@ -91,7 +91,7 @@ export default function ExpensesAndSettlementList({ onAddExpense }: { onAddExpen
             </div>
           ))}
 
-          {settlements.map((s: any) => (
+          {settlements.map((s) => (
             <div key={s.id} className="px-6 py-4 bg-gray-50">
               <div className="flex items-center justify-between">
                 <div>

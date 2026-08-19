@@ -1,27 +1,27 @@
 
 
-import { User } from '@/components/groups/types';
+import type { UserSummary } from '@/components/groups/types';
   
 
 interface MemberBalance {
   userId: string;
-  user: User;
+  user: UserSummary;
   netBalance: number;
 }
 
 
 interface SettlementTransaction {
   fromUserId: string;
-  fromUser: User;
+  fromUser: UserSummary;
   toUserId: string;
-  toUser: User;
+  toUser: UserSummary;
   amount: number;
 }
 
 
 
 
-export default function OptimalSettlementPlan({ debtMatrix, groupMembers }: { debtMatrix: {[key: string]: {[key: string]: number}}, groupMembers: User[] }) {
+export default function OptimalSettlementPlan({ debtMatrix, groupMembers }: { debtMatrix: {[key: string]: {[key: string]: number}}, groupMembers: UserSummary[] }) {
 
     
   const netBalances: { [key: string]: number } = {};

@@ -2,15 +2,19 @@
   "name": "expensesplitter",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.18.0"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "prebuild": "prisma generate",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
-    "clear-db": "node prisma/clear-database.js",
-    "clear-db-safe": "node prisma/clear-database-with-confirmation.js"
+    "db:deploy": "prisma migrate deploy",
+    "clear-db": "node prisma/clear-database.js"
   },
   "dependencies": {
     "@prisma/client": "^6.14.0",
@@ -18,7 +22,6 @@
     "jose": "^6.1.2",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.542.0",
-    "mongodb": "^6.18.0",
     "next": "15.5.0",
     "react": "19.1.0",
     "react-dom": "19.1.0"

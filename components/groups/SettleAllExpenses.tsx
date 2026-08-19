@@ -2,16 +2,16 @@
 
 import { useState, useEffect } from 'react';
 
-import { User } from '@/components/groups/types';
+import type { UserSummary } from '@/components/groups/types';
 import OptimalSettlementPlan from '@/lib/utils/OptimalSettlementPlan';
 import { useGroup } from '@/lib/GroupContext';
 
 
 interface SettlementTransaction {
   fromUserId: string;
-  fromUser: User;
+  fromUser: UserSummary;
   toUserId: string;
-  toUser: User;
+  toUser: UserSummary;
   amount: number;
 }
 

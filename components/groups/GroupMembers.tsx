@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Group, User } from '@/components/groups/types';
+import type { UserSummary } from '@/components/groups/types';
 import { useGroup } from '@/lib/GroupContext';
 import createDebtMatrix from '@/lib/utils/debtMatrix';
 
 
 interface MemberBalance {
   userId: string;
-  user: User;
+  user: UserSummary;
   netBalance: number;
 }
 
@@ -19,7 +19,7 @@ export default function GroupMembers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const groupMembers: User[] = (group?.members ?? []) as User[];
+  const groupMembers: UserSummary[] = group?.members ?? [];
   const creatorId = group?.creator?.id ?? '';
 
   const debtMatrix = useMemo(() => {

@@ -3,7 +3,7 @@
 import { GroupProvider } from "@/lib/GroupContext";
 import { useParams } from "next/navigation";
 
-export default function GroupsLayout({ children}: { children: React.ReactNode; params: { id: string } }) {
+export default function GroupsLayout({ children }: { children: React.ReactNode }) {
 
   const params = useParams();
   const groupId = params.id as string;

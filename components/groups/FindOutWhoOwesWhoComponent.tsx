@@ -1,6 +1,7 @@
 "use client";
 
 import { useUser } from '@/lib/UserContext';
+import { normalizeMembers } from '@/lib/utils/members';
 import { useGroup } from '@/lib/GroupContext';
 import { useState, useMemo } from 'react';
 
@@ -13,7 +14,7 @@ export default function FindOutWhoOwesWhoComponent() {
   const [amountOwed, setAmountOwed] = useState<number | null>(null);
   const [message, setMessage] = useState<string>('');
 
-  const membersList = useMemo(() => (group?.members ?? []).map((m: any) => (m && m.user ? m.user : m)), [group?.members]);
+  const membersList = useMemo(() => normalizeMembers(group?.members), [group?.members]);
 
   const canCheck = !!user1 && !!user2 && user1 !== user2;
 
@@ -40,7 +41,7 @@ export default function FindOutWhoOwesWhoComponent() {
     }
 
     // Prefer the server-provided debtMatrix attached to the group
-    const matrix: { [key: string]: { [key: string]: number } } = (group as any)?.debtMatrix ?? {};
+    const matrix: { [key: string]: { [key: string]: number } } = group?.debtMatrix ?? {};
 
     const raw = matrix?.[user1]?.[user2];
     const amt = typeof raw === 'number' ? raw : parseFloat(String(raw || 0)) || 0;

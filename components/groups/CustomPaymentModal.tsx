@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useGroup } from '@/lib/GroupContext';
 import { useUser } from '@/lib/UserContext';
+import { normalizeMembers } from '@/lib/utils/members';
 
 interface CustomPaymentModalProps {
   isOpen: boolean;
@@ -23,12 +24,9 @@ export default function CustomPaymentModal({ isOpen, onClose, onSuccess }: Custo
   const currentUserId = user?.id ?? '';
 
   // Pull members from group and normalize if necessary
-  const rawMembers = group?.members ?? [];
-  const normalizedMembers = Array.isArray(rawMembers)
-    ? rawMembers.map((m: any) => (m && m.user ? m.user : m)).filter(Boolean)
-    : [];
+  const normalizedMembers = normalizeMembers(group?.members);
 
-  const otherMembers = normalizedMembers.filter((member: any) => member?.id !== currentUserId);
+  const otherMembers = normalizedMembers.filter((member) => member.id !== currentUserId);
   
   // If no other members, show error
   if (otherMembers.length === 0) {

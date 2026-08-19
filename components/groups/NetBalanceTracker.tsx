@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useGroup } from '@/lib/GroupContext';
 import { useUser } from '@/lib/UserContext';
 import createDebtMatrix from '@/lib/utils/debtMatrix';
+import { normalizeMembers } from '@/lib/utils/members';
 
 interface NetBalance {
   userId: string;
@@ -35,23 +36,17 @@ export default function NetBalanceTracker() {
       setLoading(true);
       setError(null);
 
-      setCurrentUserId(user?.user?.id ?? '');
-      console.log(user?.user?.id ?? '');
-      console.log(currentUserId);
+      setCurrentUserId(user?.id ?? '');
 
       if (!group || !currentUserId) {
-        console.log(group);
-        console.log(user);
         setNetBalanceData({ netBalances: [], currentUserId });
         return;
       }
 
       const netBalances: NetBalance[] = [];
-      const rawMembers = group.members || [];
-
-      // Normalize members: some endpoints return membership wrappers { user } while others return plain users
-      const membersList = rawMembers.map((m: any) => (m && m.user ? m.user : m));
-      const memberIds = membersList.map((m: any) => m.id);
+      // Some endpoints return membership wrappers { user }, others plain users
+      const membersList = normalizeMembers(group.members);
+      const memberIds = membersList.map((m) => m.id);
 
       // Prefer server-provided debtMatrix; otherwise build using normalized user ids
       const debtMatrix = group.debtMatrix && Object.keys(group.debtMatrix).length > 0
@@ -72,8 +67,6 @@ export default function NetBalanceTracker() {
           });
         }
       }
-
-      console.log(netBalances);
 
       setNetBalanceData({ netBalances, currentUserId });
     } catch (err) {

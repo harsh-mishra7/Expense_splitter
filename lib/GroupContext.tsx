@@ -1,12 +1,9 @@
 'use client';
 import { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
-import { useRef } from 'react';
 
-import { Group } from '@/components/groups/types';
-import { User } from '@/components/groups/types';
-import { Expense } from '@/components/groups/types';  
-import { Settlement } from '@/components/groups/types';
+import type { Group, UserSummary } from '@/components/groups/types';
 import createDebtMatrix from './utils/debtMatrix';
+import { normalizeMembers } from './utils/members';
 
 
 interface GroupContextType {
@@ -49,21 +46,13 @@ export function GroupProvider({ children, groupId}: GroupProviderProps) {
         credentials: 'include',
       });
 
-      console.log(response);
       if (response.ok) {
         const data = await response.json();
-        // Normalize members shape: backend sometimes returns membership objects
-        // with a nested `user` instead of a plain `User[]`.
-        let members: User[] = [];
-        if (Array.isArray(data?.members)) {
-          if (data.members.length > 0 && data.members[0] && data.members[0].user) {
-            members = data.members.map((m: any) => m.user as User);
-          } else {
-            members = data.members as User[];
-          }
-        }
+        // Backend sometimes returns membership objects with a nested `user`
+        // instead of plain users, so collapse both shapes to a user list.
+        const members: UserSummary[] = normalizeMembers(data?.members);
 
-        const debtMatrix = createDebtMatrix(data.members ?? [], data.expenses ?? [], data.settlements ?? []);
+        const debtMatrix = createDebtMatrix(members, data.expenses ?? [], data.settlements ?? []);
 
         const shaped: Group = {
           ...data,
@@ -74,7 +63,6 @@ export function GroupProvider({ children, groupId}: GroupProviderProps) {
         } as Group;
 
         setGroup(shaped);
-        console.log('fetched group', shaped);
       } else {
         setError('Failed to fetch group data');
       }

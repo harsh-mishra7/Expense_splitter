@@ -1,6 +1,6 @@
 # 💰 ExpenseSplitter - Split Expenses with Friends
 
-A modern, full-stack expense splitting application built with Next.js, Prisma, MongoDB, and Tailwind CSS. Perfect for roommates, friends, and groups who want to track and split shared expenses.
+A modern, full-stack expense splitting application built with Next.js, Prisma, PostgreSQL, and Tailwind CSS. Perfect for roommates, friends, and groups who want to track and split shared expenses.
 
 ## ✨ Features
 
@@ -15,8 +15,8 @@ A modern, full-stack expense splitting application built with Next.js, Prisma, M
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
-- MongoDB database
+- Node.js 18.18+
+- A PostgreSQL database
 - npm or yarn
 
 ### 1. Clone and Install
@@ -27,19 +27,25 @@ npm install
 ```
 
 ### 2. Environment Setup
-Create a `.env` file in the root directory:
-```env
-DATABASE_URL="mongodb://localhost:27017/expensesplitter"
-JWT_SECRET="your-super-secret-jwt-key-here"
+Copy `.env.example` to `.env` and fill in both values:
+```bash
+cp .env.example .env
 ```
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/expensesplitter?schema=public"
+JWT_SECRET="a-long-random-string"   # openssl rand -base64 32
+```
+
+Both are required. The app throws `Missing JWT_SECRET` on every authenticated
+request if `JWT_SECRET` is unset.
 
 ### 3. Database Setup
 ```bash
 # Generate Prisma client
 npx prisma generate
 
-# Push schema to database
-npx prisma db push
+# Apply migrations to the database
+npx prisma migrate dev
 ```
 
 ### 4. Run the App
@@ -60,17 +66,18 @@ expensesplitter/
 │   │   ├── expenses/          # Expense tracking
 │   │   ├── settlements/       # Settlement management
 │   │   └── users/             # User management
-│   ├── components/            # React components
-│   │   ├── auth/              # Login/Register forms
-│   │   ├── groups/            # Group components
-│   │   ├── expenses/          # Expense components
-│   │   ├── settlements/       # Settlement components
-│   │   └── layout/            # Navigation and layout
 │   ├── dashboard/             # Main dashboard page
 │   ├── login/                 # Login page
 │   └── register/              # Registration page
-├── prisma/                    # Database schema
-├── lib/                       # Utility functions
+├── components/                # React components
+│   ├── auth/                  # Login/Register forms
+│   ├── groups/                # Group components
+│   ├── expenses/              # Expense components
+│   ├── settlements/           # Settlement components
+│   └── layout/                # Navigation and layout
+├── prisma/                    # Schema and migrations
+├── lib/                       # Contexts and utility functions
+├── middleware.ts              # Auth guard for /dashboard and /api
 └── public/                    # Static assets
 ```
 
@@ -161,10 +168,12 @@ expensesplitter/
 
 ### Database Changes
 ```bash
-# After schema changes
-npx prisma generate
-npx prisma db push
+# After editing prisma/schema.prisma
+npx prisma migrate dev --name describe_your_change
 ```
+This writes a new migration under `prisma/migrations/` and regenerates the
+client. Commit the migration directory — `npm run db:deploy` replays it in
+production.
 
 ### Styling
 The app uses Tailwind CSS. Add custom styles in `app/globals.css`.
@@ -186,15 +195,48 @@ The app uses Tailwind CSS. Add custom styles in `app/globals.css`.
 
 ## 🚀 Deployment
 
-### Vercel (Recommended)
-1. Connect your GitHub repository
-2. Set environment variables
-3. Deploy automatically on push
+### Vercel
+
+**1. Provision a PostgreSQL database.** Any managed Postgres works (Vercel
+Postgres, Neon, Supabase, Railway). Serverless functions open a connection per
+instance, so use the provider's *pooled* connection string and cap the pool:
+
+```
+postgresql://USER:PASSWORD@HOST:5432/DB?pgbouncer=true&connection_limit=1
+```
+
+**2. Set environment variables** in Vercel under
+*Settings → Environment Variables*, for Production, Preview and Development:
+
+| Variable | Notes |
+| --- | --- |
+| `DATABASE_URL` | Pooled Postgres connection string |
+| `JWT_SECRET` | Long random string — `openssl rand -base64 32` |
+
+`JWT_SECRET` must be identical across every environment that shares a database,
+otherwise sessions issued by one will be rejected by the other. Changing it
+invalidates all existing login cookies.
+
+**3. Apply migrations to the production database.** The build does *not* run
+migrations, so do this once before the first deploy (and after any future schema
+change). Run it against the **direct**, non-pooled connection string:
+
+```bash
+DATABASE_URL="<direct-postgres-url>" npm run db:deploy
+```
+
+To run migrations automatically on every deploy instead, change the `build`
+script to `prisma generate && prisma migrate deploy && next build --turbopack`.
+Only do this if `DATABASE_URL` is a direct connection — `prisma migrate deploy`
+cannot run through a PgBouncer pooler and will fail the build.
+
+**4. Deploy.** Import the repo in Vercel and it builds with `npm run build`.
+No `vercel.json` is required; the framework preset is detected automatically.
 
 ### Other Platforms
-- Set `DATABASE_URL` environment variable
-- Ensure MongoDB is accessible
-- Run `npm run build` and serve the output
+- Set `DATABASE_URL` and `JWT_SECRET`
+- Ensure the PostgreSQL instance is reachable from the host
+- Run `npm run db:deploy`, then `npm run build` and `npm start`
 
 ## 🤝 Contributing
 
@@ -213,8 +255,8 @@ This project is licensed under the MIT License.
 If you encounter any issues:
 1. Check the console for error messages
 2. Verify your environment variables
-3. Ensure MongoDB is running
-4. Check that Prisma client is generated
+3. Ensure PostgreSQL is reachable and migrations are applied (`npm run db:deploy`)
+4. Check that Prisma client is generated (`npx prisma generate`)
 
 ## 🎯 Roadmap
 

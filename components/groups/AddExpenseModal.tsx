@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useGroup } from '@/lib/GroupContext';
 import { useUser } from '@/lib/UserContext';
+import { normalizeMembers } from '@/lib/utils/members';
 
 interface AddExpenseModalProps {
   isOpen: boolean;
@@ -149,10 +150,10 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess }: AddExpen
 
 
 
-  const membersList = (group?.members ?? []).map((m: any) => (m && m.user ? m.user : m));
+  const membersList = normalizeMembers(group?.members);
 
   const getCurrentUser = () => {
-    return membersList.find((member: any) => member.id === (user?.id ?? ''));
+    return membersList.find((member) => member.id === (user?.id ?? ''));
   };
 
   const getTotalSplitAmount = () => {
